@@ -13,12 +13,12 @@ const getAuthHeader = () => {
     } 
   };
 };
-
 export async function uploadResume(file) {
   const formData = new FormData();
   formData.append("resume", file);
 
-  const res = await axios.post(`${API_URL}/upload`, formData, getAuthHeader());
+  // Match the route defined in your backend resume.js
+  const res = await axios.post(`${API_URL}/parse`, formData, getAuthHeader());
   return res.data;
 }
 
