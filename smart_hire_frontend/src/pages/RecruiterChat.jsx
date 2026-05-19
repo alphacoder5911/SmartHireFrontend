@@ -25,6 +25,11 @@ export default function RecruiterChat() {
     return String(val);
   };
 
+  const handleCandidateClick = (candidate) => {
+    console.log("Candidate clicked:", candidate);
+    setSelectedCandidate(candidate);
+  };
+
   async function handleSend(e) {
     e.preventDefault();
     if (!input.trim() || loading) return;
@@ -56,11 +61,11 @@ export default function RecruiterChat() {
   }
 
   return (
-    <div className="flex flex-col h-[calc(100vh-64px)] bg-gray-50 font-sans relative">
+    <div className="flex flex-col h-[calc(100vh-64px)] bg-gradient-to-br from-gray-50 via-indigo-50 to-gray-50 font-sans relative">
       
       {/* 1. THE MODAL (Z-INDEX FIX) */}
       {selectedCandidate && (
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 transition-opacity duration-300">
           {/* Blur Backdrop */}
           <div 
             className="absolute inset-0 bg-black/60 backdrop-blur-sm" 
@@ -68,47 +73,100 @@ export default function RecruiterChat() {
           />
           
           {/* Modal Content */}
-          <div className="relative bg-white rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
-            <div className="p-6 border-b flex justify-between items-center bg-indigo-600 text-white">
-              <h2 className="text-xl font-bold">{clean(selectedCandidate.name)}</h2>
-              <button onClick={() => setSelectedCandidate(null)} className="text-2xl hover:opacity-70">&times;</button>
+          <div className="relative bg-white rounded-3xl w-full max-w-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="p-6 border-b flex justify-between items-center bg-gradient-to-r from-indigo-600 to-indigo-700 text-white sticky top-0">
+              <div>
+                <h2 className="text-2xl font-bold">{clean(selectedCandidate.name)}</h2>
+                <p className="text-indigo-100 text-sm">{clean(selectedCandidate.email)}</p>
+              </div>
+              <button onClick={() => setSelectedCandidate(null)} className="text-3xl hover:opacity-70 transition-opacity">&times;</button>
             </div>
 
             <div className="p-8 overflow-y-auto space-y-6">
-              <div className="flex gap-4">
-                <div className="flex-1 bg-gray-50 p-4 rounded-xl">
-                  <span className="text-[10px] font-bold text-gray-400 uppercase">Experience</span>
-                  <p className="text-indigo-900 font-bold text-lg">{selectedCandidate.experience || 0} Years</p>
+              {/* Experience & Contact Row */}
+              <div className="grid grid-cols-2 gap-4">
+                <div className="bg-gradient-to-br from-green-50 to-green-100 p-5 rounded-2xl border border-green-200">
+                  <span className="text-[11px] font-bold text-green-700 uppercase block mb-1">Years of Experience</span>
+                  <p className="text-3xl font-bold text-green-900">{selectedCandidate.experience || 0}</p>
+                  <p className="text-xs text-green-600 mt-1">years</p>
                 </div>
-                <div className="flex-1 bg-gray-50 p-4 rounded-xl">
-                  <span className="text-[10px] font-bold text-gray-400 uppercase">Contact</span>
-                  <p className="text-gray-700 font-medium">{clean(selectedCandidate.email)}</p>
-                </div>
-              </div>
-
-              <div>
-                <span className="text-[10px] font-bold text-gray-400 uppercase block mb-2">Technical Skills</span>
-                <div className="flex flex-wrap gap-2">
-                  {selectedCandidate.skills?.map((s, i) => (
-                    <span key={i} className="px-3 py-1 bg-indigo-100 text-indigo-700 rounded-full text-xs font-bold">
-                      {clean(s)}
-                    </span>
-                  ))}
+                <div className="bg-gradient-to-br from-blue-50 to-blue-100 p-5 rounded-2xl border border-blue-200">
+                  <span className="text-[11px] font-bold text-blue-700 uppercase block mb-1">Contact</span>
+                  <p className="text-sm font-bold text-blue-900 break-all">{clean(selectedCandidate.email)}</p>
+                  {selectedCandidate.phone && (
+                    <p className="text-xs text-blue-600 mt-2">{clean(selectedCandidate.phone)}</p>
+                  )}
                 </div>
               </div>
 
-              <div>
-                <span className="text-[10px] font-bold text-gray-400 uppercase block mb-2">Detailed Summary</span>
-                <p className="text-sm text-gray-600 leading-relaxed bg-indigo-50/50 p-4 rounded-xl border-l-4 border-indigo-400 italic">
-                  {clean(selectedCandidate.summary) || "No summary provided."}
-                </p>
-              </div>
+              {/* Technical Skills */}
+              {selectedCandidate.skills && selectedCandidate.skills.length > 0 && (
+                <div>
+                  <span className="text-[11px] font-bold text-gray-600 uppercase block mb-3">Technical Skills ({selectedCandidate.skills.length})</span>
+                  <div className="flex flex-wrap gap-2">
+                    {selectedCandidate.skills.map((s, i) => (
+                      <span key={i} className="px-4 py-2 bg-indigo-100 text-indigo-700 rounded-full text-xs font-bold shadow-sm hover:shadow-md transition-shadow">
+                        {clean(s)}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Professional Summary */}
+              {selectedCandidate.summary && (
+                <div>
+                  <span className="text-[11px] font-bold text-gray-600 uppercase block mb-2">Professional Summary</span>
+                  <div className="bg-indigo-50 p-5 rounded-2xl border-l-4 border-indigo-400">
+                    <p className="text-sm text-gray-700 leading-relaxed">
+                      {clean(selectedCandidate.summary)}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {/* Location Info */}
+              {selectedCandidate.location && (
+                <div>
+                  <span className="text-[11px] font-bold text-gray-600 uppercase block mb-2">Location</span>
+                  <p className="text-sm text-gray-700 bg-gray-50 p-4 rounded-xl">📍 {clean(selectedCandidate.location)}</p>
+                </div>
+              )}
+
+              {/* Additional Fields */}
+              {selectedCandidate.github && (
+                <div>
+                  <span className="text-[11px] font-bold text-gray-600 uppercase block mb-2">GitHub Profile</span>
+                  <a href={selectedCandidate.github} target="_blank" rel="noopener noreferrer" className="text-sm text-indigo-600 hover:underline break-all">
+                    {clean(selectedCandidate.github)}
+                  </a>
+                </div>
+              )}
+
+              {selectedCandidate.linkedin && (
+                <div>
+                  <span className="text-[11px] font-bold text-gray-600 uppercase block mb-2">LinkedIn Profile</span>
+                  <a href={selectedCandidate.linkedin} target="_blank" rel="noopener noreferrer" className="text-sm text-blue-600 hover:underline break-all">
+                    {clean(selectedCandidate.linkedin)}
+                  </a>
+                </div>
+              )}
+
+              {/* Portfolio or Website */}
+              {selectedCandidate.portfolio && (
+                <div>
+                  <span className="text-[11px] font-bold text-gray-600 uppercase block mb-2">Portfolio</span>
+                  <a href={selectedCandidate.portfolio} target="_blank" rel="noopener noreferrer" className="text-sm text-indigo-600 hover:underline break-all">
+                    {clean(selectedCandidate.portfolio)}
+                  </a>
+                </div>
+              )}
             </div>
 
-            <div className="p-4 bg-gray-50 border-t flex justify-end">
+            <div className="p-4 bg-gray-50 border-t flex justify-end gap-3 sticky bottom-0">
               <button 
                 onClick={() => setSelectedCandidate(null)}
-                className="px-8 py-2 bg-indigo-600 text-white rounded-full font-bold hover:bg-indigo-700"
+                className="px-6 py-2 bg-gray-200 text-gray-800 rounded-full font-bold hover:bg-gray-300 transition-colors"
               >
                 Close
               </button>
@@ -132,7 +190,11 @@ export default function RecruiterChat() {
             {msg.sender === "results" && (
               <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-4">
                 {msg.candidates.map((cand, i) => (
-                  <div key={i} className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm hover:shadow-md transition-shadow flex flex-col">
+                  <div 
+                    key={i} 
+                    onClick={() => handleCandidateClick(cand)}
+                    className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm hover:shadow-lg hover:border-indigo-300 transition-all duration-200 flex flex-col cursor-pointer hover:scale-[1.02]"
+                  >
                     <div className="flex justify-between items-start mb-4">
                       <div>
                         <h3 className="font-bold text-indigo-900">{clean(cand.name)}</h3>
@@ -152,12 +214,11 @@ export default function RecruiterChat() {
                       {cand.skills?.length > 4 && <span className="text-[9px] text-gray-400">+{cand.skills.length - 4}</span>}
                     </div>
 
-                    <button 
-                      onClick={() => setSelectedCandidate(cand)}
-                      className="mt-auto w-full py-2.5 bg-indigo-600 text-white text-xs font-bold rounded-xl hover:bg-indigo-700 active:scale-95 transition-all"
+                    <div 
+                      className="mt-auto w-full py-2.5 bg-indigo-600 text-white text-xs font-bold rounded-xl hover:bg-indigo-700 active:scale-95 transition-all text-center cursor-pointer"
                     >
                       View Profile
-                    </button>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -169,20 +230,21 @@ export default function RecruiterChat() {
       </div>
 
       {/* 3. INPUT FORM */}
-      <div className="p-4 bg-white border-t border-gray-100">
+      <div className="p-6 bg-white border-t border-gray-100 shadow-lg">
         <form onSubmit={handleSend} className="max-w-4xl mx-auto flex gap-3">
           <input 
-            className="flex-1 bg-gray-50 border border-gray-200 rounded-2xl px-6 py-3 text-sm focus:ring-2 focus:ring-indigo-500 outline-none transition-all"
-            placeholder="e.g. Candidates who interned at Presecure Solutions..."
+            className="flex-1 bg-gray-50 border-2 border-gray-200 rounded-full px-6 py-3 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all"
+            placeholder="🔍 e.g., Java developers with 5+ years of experience in Bangalore..."
             value={input}
             onChange={(e) => setInput(e.target.value)}
+            disabled={loading}
           />
           <button 
             type="submit" 
             disabled={loading}
-            className="bg-indigo-600 text-white px-8 py-3 rounded-2xl font-bold text-sm hover:bg-indigo-700 disabled:bg-gray-300 transition-colors shadow-lg shadow-indigo-200"
+            className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white px-8 py-3 rounded-full font-bold text-sm transition-all shadow-lg hover:shadow-xl disabled:opacity-50"
           >
-            Send
+            {loading ? "Searching..." : "Send"}
           </button>
         </form>
       </div>

@@ -20,43 +20,47 @@ export default function Navbar() {
   }
 
   return (
-    <nav className="bg-white border-b shadow-sm sticky top-0 z-50">
+    <nav className="bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-700 shadow-lg sticky top-0 z-50">
       <div className="container mx-auto px-6 h-16 flex items-center justify-between">
-        <Link to="/" className="text-xl font-bold text-indigo-700 flex items-center gap-2">
-          <span>🚀</span> SmartHire
+        <Link to="/" className="text-2xl font-bold text-white flex items-center gap-2 hover:opacity-90 transition-opacity">
+          <span className="text-3xl">✨</span> 
+          <span>SmartHire</span>
         </Link>
 
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-8">
           {!token ? (
             <>
-              <Link to="/login" className="text-gray-600 hover:text-indigo-600 font-medium">Login</Link>
-              <Link to="/register" className="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition">Get Started</Link>
+              <Link to="/login" className="text-white hover:text-indigo-100 font-semibold transition-colors">
+                Login
+              </Link>
+              <Link to="/register" className="bg-white text-indigo-600 px-6 py-2 rounded-full hover:shadow-lg font-bold transition-all hover:scale-105">
+                Get Started
+              </Link>
             </>
           ) : (
             <>
               {/* === CANDIDATE LINKS === */}
               {user?.role === 'candidate' && (
                 <>
-                    <Link to="/jobs" className="text-gray-600 hover:text-indigo-600 font-medium">Find Jobs</Link>
-                    <Link to="/profile" className="text-gray-600 hover:text-indigo-600 font-medium">My Profile</Link>
-                    {/* Dashboard shows parsing history, maybe useful */}
-                    <Link to="/dashboard" className="text-gray-600 hover:text-indigo-600 font-medium">History</Link>
+                    <Link to="/jobs" className="text-white hover:text-indigo-100 font-medium transition-colors">💼 Find Jobs</Link>
+                    <Link to="/profile" className="text-white hover:text-indigo-100 font-medium transition-colors">👤 Profile</Link>
+                    <Link to="/dashboard" className="text-white hover:text-indigo-100 font-medium transition-colors">📊 History</Link>
                 </>
               )}
 
               {/* === RECRUITER LINKS === */}
               {user?.role === 'recruiter' && (
                 <>
-                    <Link to="/recruiter-dashboard" className="text-indigo-600 font-bold border border-indigo-200 bg-indigo-50 px-3 py-1 rounded hover:bg-indigo-100">
-                        Smart Dashboard
+                    <Link to="/recruiter-dashboard" className="text-white bg-indigo-500 hover:bg-indigo-400 font-bold px-4 py-2 rounded-lg transition-colors">
+                        🎯 Dashboard
                     </Link>
-                    <Link to="/recruiter-profile" className="text-gray-600 hover:text-indigo-600 font-medium">
-                        My Profile
+                    <Link to="/recruiter-profile" className="text-white hover:text-indigo-100 font-medium transition-colors">
+                        👤 Profile
                     </Link>
                 </>
               )}
 
-              <button onClick={handleLogout} className="text-red-500 hover:text-red-700 font-medium">
+              <button onClick={handleLogout} className="text-white hover:text-red-200 font-medium transition-colors">
                 Logout
               </button>
             </>
